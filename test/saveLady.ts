@@ -120,9 +120,10 @@ function buildFixedPriceOrder({
 }
 
 describe("SaveLady", async function () {
-  it("Should be usable via proxy", async function () {
+  it("sets the fee recipient at deployment", async function () {
     const { saveLady } = await ignition.deploy(SaveLadyModule);
 
+    assert.equal((await saveLady.read.owner()).toLowerCase(), buyer.account.address.toLowerCase());
     assert.equal(await saveLady.read.FEE_BPS(), 250n);
   });
 
@@ -188,7 +189,7 @@ describe("SaveLady", async function () {
     const totalValue = totalPrice + totalWrap + fee;
 
     const { saveLady } = await ignition.deploy(SaveLadyModule);
-    await saveLady.write.initialize();
+
 
     await saveLady.write.sweepAndWrap(
       [advancedOrders, ZERO_BYTES32, tokenIds, ethAmounts],

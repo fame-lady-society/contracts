@@ -2,19 +2,12 @@
 pragma solidity ^0.8.24;
 
 import {ReentrancyGuard} from "solady/src/utils/ReentrancyGuard.sol";
-import {
-  UUPSUpgradeable
-} from "@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol";
-
-import {
-  Initializable
-} from "@openzeppelin/contracts/proxy/utils/Initializable.sol";
 import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 import {Ownable} from "solady/src/auth/Ownable.sol";
 import {
   ConsiderationInterface as SeaportInterface
 } from "seaport-types/src/interfaces/ConsiderationInterface.sol";
-import {ItemType, Side} from "seaport-types/src/lib/ConsiderationEnums.sol";
+import {ItemType} from "seaport-types/src/lib/ConsiderationEnums.sol";
 import {
   AdvancedOrder,
   ConsiderationItem,
@@ -23,18 +16,6 @@ import {
   OrderParameters
 } from "seaport-types/src/lib/ConsiderationStructs.sol";
 import {FameLadySociety} from "./FameLadySociety.sol";
-
-/// @notice Minimal Seaport 1.6 interface with the structs we actually use.
-///         This matches ConsiderationInterface / ConsiderationStructs from Seaport 1.6.
-// interface ISeaport {
-
-//   function fulfillAdvancedOrder(
-//     AdvancedOrder calldata advancedOrder,
-//     CriteriaResolver[] calldata criteriaResolvers,
-//     bytes32 fulfillerConduitKey,
-//     address recipient
-//   ) external payable returns (bool fulfilled);
-// }
 
 /// @notice Minimal ERC721 receiver so this contract can receive NFTs from Seaport.
 interface IERC721Receiver {
@@ -55,9 +36,7 @@ interface IERC721Receiver {
 contract SaveLady is
   Ownable,
   ReentrancyGuard,
-  IERC721Receiver,
-  UUPSUpgradeable,
-  Initializable
+  IERC721Receiver
 {
   /// @notice Fame Lady Society wrapped token (FLS).
   address public constant FAME_LADY_SOCIETY =
@@ -84,21 +63,9 @@ contract SaveLady is
     uint256 feePaid
   );
 
-  // ----------------------------
-  //        Initializer
-  // ----------------------------
-
-  function initialize() public initializer {
+  constructor() {
     _initializeOwner(msg.sender);
   }
-
-  function _authorizeUpgrade(address) internal override onlyOwner {
-    // Only owner can upgrade.
-  }
-
-  // ----------------------------
-  //        Main entrypoint
-  // ----------------------------
 
   /// @notice Sweep one or more Fame Lady Squad NFTs from Seaport, wrap to FLS, and send to msg.sender.
   ///
@@ -201,7 +168,7 @@ contract SaveLady is
         adv.numerator == 1 && adv.denominator == 1,
         "Partial fills not supported"
       );
-      require(adv.extraData.length == 0, "extraData not supported");
+      // Seaport passes extraData to the order zone for authorization.
 
       require(p.offer.length == 1, "Offer length must be 1");
       OfferItem calldata offerItem = p.offer[0];
